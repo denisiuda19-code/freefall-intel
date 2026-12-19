@@ -443,7 +443,7 @@ struct AnswerCard: View {
                 Text("Freefall").font(Theme.Typography.caption).foregroundStyle(Theme.Palette.ink2)
                 Spacer()
                 // Plain SwiftUI taps (no AppKit buttons): the same in the panel and in offscreen renders.
-                CardButton(title: copied ? "Copied" : "Copy", symbol: copied ? "checkmark" : "doc.on.doc", help: "Copy the answer") {
+                CardButton(title: copied ? "Copiado" : "Copiar", symbol: copied ? "checkmark" : "doc.on.doc", help: "Copiar la respuesta") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(AnswerBlock.plain(text), forType: .string)
                     copied = true

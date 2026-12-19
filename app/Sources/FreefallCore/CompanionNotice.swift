@@ -44,47 +44,47 @@ public struct CompanionNotice: Equatable, Sendable {
         let short: String
         switch code {
         case "timeout":
-            short = "Took too long, so I stopped"
+            short = "Tardó demasiado, así que he parado"
         case "stuck":
-            short = "Stuck on the same step, so I stopped"
+            short = "Atascado en el mismo paso, así que he parado"
         case "max_turns":
-            short = "Ran out of steps before finishing"
+            short = "Se quedó sin pasos antes de terminar"
         case "unverified":
-            short = "Done, but I could not confirm it"
+            short = "Hecho, pero no he podido comprobarlo"
         case "instant":
-            short = "That command did not run"
+            short = "Esa orden no se ejecutó"
         case "insert":
-            short = "Insert did not run"
+            short = "No se pudo insertar"
         case "agent_acting":
-            short = "Another agent is acting"
+            short = "Otro agente está actuando"
         case "acting_lock":
-            short = "Cannot create the acting lock"
+            short = "No se puede crear el bloqueo de acción"
         case "audio", "audio_busy", "audio_empty":
-            short = "I could not hear that"
+            short = "No te he entendido"
         case "capture_start":
-            short = "Screen capture stopped"
+            short = "Captura de pantalla parada"
         default:
-            short = modelProblem(lower)?.short ?? "That did not work"
+            short = modelProblem(lower)?.short ?? "Eso no ha funcionado"
         }
         return CompanionNotice(short: short, full: withNextStep(msg.isEmpty ? short : msg, code: code))
     }
 
     /// The next step for each model failure, in the words the brain uses
     /// (providers/base.py `next_step`).
-    static let keyStep = "Re-enter the key in Settings > Models."
-    static let quotaStep = "Wait a minute or pick another model."
-    static let slowStep = "Try again, or pick a faster model."
-    static let networkStep = "Check your connection or proxy, then try again."
+    static let keyStep = "Vuelve a escribir la clave en Ajustes > Modelos."
+    static let quotaStep = "Espera un minuto o elige otro modelo."
+    static let slowStep = "Vuelve a intentarlo o elige un modelo más rápido."
+    static let networkStep = "Revisa tu conexión o proxy y vuelve a intentarlo."
 
     static func modelProblem(_ lower: String) -> (short: String, step: String)? {
         if lower.contains("401") || lower.contains("403") || lower.contains("api key") || lower.contains("unauthorized") {
-            return ("The model refused the key", keyStep)
+            return ("El modelo rechazó la clave", keyStep)
         } else if lower.contains("429") || lower.contains("quota") || lower.contains("rate limit") {
-            return ("The model is busy or out of quota", quotaStep)
+            return ("El modelo está ocupado o sin cuota", quotaStep)
         } else if lower.contains("timed out") || lower.contains("took longer") || lower.contains("timeout") {
-            return ("The model took too long", slowStep)
+            return ("El modelo tardó demasiado", slowStep)
         } else if lower.contains("connect") || lower.contains("network") || lower.contains("offline") {
-            return ("Could not reach the model", networkStep)
+            return ("No se pudo conectar con el modelo", networkStep)
         }
         return nil
     }
@@ -95,8 +95,8 @@ public struct CompanionNotice: Equatable, Sendable {
         let named = ["timeout", "stuck", "max_turns", "unverified", "instant", "insert", "agent_acting", "acting_lock",
                      "audio", "audio_busy", "audio_empty", "capture_start"]
         guard !named.contains(code), let step = modelProblem(full.lowercased())?.step else { return full }
-        let known = [keyStep, quotaStep, slowStep, networkStep, "Re-enter the key", "Wait a minute",
-                     "Try again in a minute", "Check your connection"]
+        let known = [keyStep, quotaStep, slowStep, networkStep, "Vuelve a escribir la clave", "Espera un minuto",
+                     "Vuelve a intentarlo en un minuto", "Revisa tu conexión"]
         if known.contains(where: { full.contains($0) }) { return full }
         return full + (full.hasSuffix(".") ? " " : ". ") + step
     }
@@ -107,22 +107,22 @@ public struct CompanionNotice: Equatable, Sendable {
     public static func reconnecting(reason: String, attempt: Int, of total: Int) -> CompanionNotice {
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         return CompanionNotice(
-            short: "Lost the brain. Reconnecting",
-            full: "Freefall lost its connection to the brain" + (why.isEmpty ? "" : " (\(why))")
+            short: "Se perdió el cerebro. Reconectando",
+            full: "Freefall perdió la conexión con el cerebro" + (why.isEmpty ? "" : " (\(why))")
                 + ". It is reconnecting by itself (try \(attempt) of \(total)). Nothing runs until it is back.")
     }
 
     /// Back after a lost connection.
     public static let reconnected = CompanionNotice(
-        short: "Back online",
-        full: "Freefall is connected to the brain again. A task that was running when the connection dropped was stopped; ask again to run it.")
+        short: "Conectado de nuevo",
+        full: "Freefall está conectado de nuevo al cerebro. La tarea que estaba en marcha cuando se cortó la conexión se paró; pídela otra vez.")
 
     /// Every try failed: the user decides what next.
     public static func gaveUp(reason: String, tries: Int) -> CompanionNotice {
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         return CompanionNotice(
-            short: "Can't reach the brain",
-            full: "Freefall could not reach the brain after \(tries) tries" + (why.isEmpty ? "" : " (\(why))")
+            short: "No se puede conectar con el cerebro",
+            full: "Freefall no pudo conectar con el cerebro tras \(tries) intentos" + (why.isEmpty ? "" : " (\(why))")
                 + ". Check Settings > Brain, or ask again to try once more.")
     }
 
@@ -141,18 +141,18 @@ public struct CompanionNotice: Equatable, Sendable {
             return CompanionNotice(
                 short: "\(model.name) is picked: Live is off",
                 full: (whisperServer
-                    ? "To use Live, in Settings > Voice choose Cloud for Speech recognition and turn off Voice stays on this Mac."
-                    : "To use Live, choose Cloud instead of \(model.name) in Settings > Voice > Speech recognition.") + why)
+                    ? "Para usar el modo en vivo, en Ajustes > Voz elige Nube en Reconocimiento de voz y desactiva La voz se queda en este Mac."
+                    : "Para usar el modo en vivo, elige Nube en lugar de \(model.name) en Ajustes > Voz > Reconocimiento de voz.") + why)
         }
         if whisperServer {
             return CompanionNotice(
-                short: "Voice stays on this Mac: Live is off",
-                full: "To use Live, turn off Voice stays on this Mac in Settings > Voice." + why)
+                short: "La voz se queda en este Mac: el modo en vivo está desactivado",
+                full: "Para usar el modo en vivo, desactiva La voz se queda en este Mac en Ajustes > Voz." + why)
         }
         return CompanionNotice(
-            short: "The brain keeps voice local: Live is off",
+            short: "El cerebro mantiene la voz en local: el modo en vivo está desactivado",
             full: "To use Live, start the brain with a cloud --stt, or set stt in ~/.config/freefall/config.toml. "
-                + "If you just changed Settings > Voice, try again in a moment.")
+                + "Si acabas de cambiar Ajustes > Voz, vuelve a intentarlo en un momento.")
     }
 }
 

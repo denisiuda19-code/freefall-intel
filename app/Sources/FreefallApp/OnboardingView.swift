@@ -127,9 +127,9 @@ struct OnboardingView: View {
 
     var primaryTitle: String {
         switch flow.step {
-        case .share: return "I understand"
+        case .share: return "Entendido"
         case .practice: return "Done"
-        default: return "Continue"
+        default: return "Continuar"
         }
     }
 
@@ -148,7 +148,7 @@ struct OnboardingView: View {
         case .permissions: return "Goes to Voice"
         default:
             var f = flow
-            return f.next(facts) ? "Goes to \(f.step.name)" : "Goes to the next step"
+            return f.next(facts) ? "Va a \(f.step.name)" : "Va al paso siguiente"
         }
     }
 
@@ -230,8 +230,8 @@ struct OnboardingView: View {
     }
 
     var progressLabel: String {
-        guard let tab = flow.step.tab else { return "All three steps done. Practice, optional." }
-        return "Step \(tab.number) of \(OnboardingFlow.tabCount): \(tab.name)"
+        guard let tab = flow.step.tab else { return "Los tres pasos están hechos. Práctica, opcional." }
+        return "Paso \(tab.number) de \(OnboardingFlow.tabCount): \(tab.name)"
             + (flow.step == .share ? ", what is sent" : "")
     }
 
@@ -254,20 +254,20 @@ struct OnboardingView: View {
         HStack(spacing: 14) {
             if flow.canGoBack {
                 Button { move { $0.back() } } label: {
-                    Label("Back", systemImage: "chevron.left").labelStyle(.titleAndIcon)
+                    Label("Atrás", systemImage: "chevron.left").labelStyle(.titleAndIcon)
                 }
                 .buttonStyle(OBTextButton())
                 .keyboardShortcut(.cancelAction)
-                .obControl("Back", hint: "Goes to the previous step. Esc also goes back.")
+                .obControl("Atrás", hint: "Va al paso anterior. Esc también vuelve atrás.")
             }
             Spacer()
             if let note = footerNote {
                 Text(note).font(.system(.callout, weight: .medium)).foregroundStyle(OB.ink2)
             }
             if flow.canSkip {
-                Button("Skip") { move { $0.skip(facts) } }
+                Button("Saltar") { move { $0.skip(facts) } }
                     .buttonStyle(OBTextButton())
-                    .obControl("Skip", hint: skipHint)
+                    .obControl("Saltar", hint: skipHint)
             }
             Button(primaryTitle) { primary() }
                 .buttonStyle(OBPrimaryButton())
@@ -278,14 +278,14 @@ struct OnboardingView: View {
     }
 
     var skipHint: String {
-        if let target = flow.skipTarget(facts) { return "Keeps the defaults and goes to \(target.name)" }
-        return "Keeps the defaults and finishes setup"
+        if let target = flow.skipTarget(facts) { return "Mantiene los valores predeterminados y va a \(target.name)" }
+        return "Mantiene los valores predeterminados y termina la configuración"
     }
 
     var footerNote: String? {
         switch flow.step {
         case .permissions: return "\(grantedCount) of 3 allowed"
-        case .practice where !flow.canFinish(facts): return "Agree to what is sent first"
+        case .practice where !flow.canFinish(facts): return "Primero acepta lo que se envía"
         default: return nil
         }
     }
@@ -296,14 +296,14 @@ struct OnboardingView: View {
 
     var copy: Copy {
         switch flow.step {
-        case .agent: return Copy(title: "Pick your agent", subtitle: "It plans every step. Use an account already on this Mac, or set one up.")
-        case .share: return Copy(title: "What is sent, and to whom", subtitle: "Nothing leaves your Mac until you agree.")
+        case .agent: return Copy(title: "Pick your agent", subtitle: "Planifica cada paso. Usa una cuenta que ya esté en este Mac o configura una.")
+        case .share: return Copy(title: "What is sent, and to whom", subtitle: "Nada sale de tu Mac hasta que aceptes.")
         case .permissions:
             return grantedCount == 3
-                ? Copy(title: "All allowed", subtitle: "Freefall can see, hear and act. Nothing more to do here.")
-                : Copy(title: "Let Freefall see, hear and act", subtitle: "Allowed ones fold away. Each button opens the right page in System Settings.")
-        case .voice: return Copy(title: "Talk to it", subtitle: "Pick a speech model to keep your voice on this Mac. Answers appear written on screen.")
-        case .practice: return Copy(title: "Try it safely", subtitle: "Optional. A practice app, right here; nothing on your Mac is touched.")
+                ? Copy(title: "Todo permitido", subtitle: "Freefall puede ver, oír y actuar. No hay nada más que hacer aquí.")
+                : Copy(title: "Deja que Freefall vea, oiga y actúe", subtitle: "Los permitidos se ocultan. Cada botón abre la página correcta de Ajustes del Sistema.")
+        case .voice: return Copy(title: "Talk to it", subtitle: "Elige un modelo de voz para que tu voz se quede en este Mac. Las respuestas aparecen escritas en pantalla.")
+        case .practice: return Copy(title: "Try it safely", subtitle: "Opcional. Una app de práctica, aquí mismo; no se toca nada de tu Mac.")
         }
     }
 
@@ -342,8 +342,8 @@ struct OnboardingView: View {
                     .font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
             }
             HStack(spacing: 12) {
-                Text("Share").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
-                OBSegments(label: "Share", options: [(CaptureMode.screen, "Whole screen"), (CaptureMode.app, "Private mode: one app")],
+                Text("Compartir").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+                OBSegments(label: "Compartir", options: [(CaptureMode.screen, "Pantalla completa"), (CaptureMode.app, "Modo privado: una app")],
                            selection: $state.captureMode)
             }
             if state.captureMode == .app {
@@ -358,20 +358,20 @@ struct OnboardingView: View {
 
     var privateAppRow: some View {
         HStack(spacing: 10) {
-            Text("App to share").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+            Text("App que compartir").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
             Group {
                 if isStatic {
-                    OBFieldLook(text: state.privateApp.isEmpty ? "Pick an app" : state.privateApp, placeholder: state.privateApp.isEmpty,
+                    OBFieldLook(text: state.privateApp.isEmpty ? "Elige una app" : state.privateApp, placeholder: state.privateApp.isEmpty,
                                 menu: true).frame(width: 220)
                 } else {
-                    Picker("App to share", selection: $state.privateApp) {
-                        Text("Pick an app").tag("")
+                    Picker("App que compartir", selection: $state.privateApp) {
+                        Text("Elige una app").tag("")
                         ForEach(apps, id: \.self) { Text($0).tag($0) }
                     }
                     .labelsHidden().frame(width: 220)
                 }
             }
-            .obControl("App to share in Private mode", hint: "Only this app's windows are sent. The rest is blacked out.")
+            .obControl("App que compartir en modo privado", hint: "Solo se envían las ventanas de esta app. El resto se tapa en negro.")
         }
     }
 
@@ -389,11 +389,11 @@ struct OnboardingView: View {
 
     static let permissionInfo = [
         PermissionInfo(icon: "hand.tap.fill", name: ControlPermission.name(),
-                       why: "Press buttons and type for you. Stops the moment you touch the mouse.", pane: "Privacy_Accessibility"),
-        PermissionInfo(icon: "rectangle.dashed.badge.record", name: "Screen Recording",
-                       why: "See your screen, so it knows where to click.", pane: "Privacy_ScreenCapture"),
-        PermissionInfo(icon: "mic.fill", name: "Microphone",
-                       why: "Hear you while you hold the talk keys.", pane: "Privacy_Microphone"),
+                       why: "Pulsa botones y escribe por ti. Se para en cuanto tocas el ratón.", pane: "Privacy_Accessibility"),
+        PermissionInfo(icon: "rectangle.dashed.badge.record", name: "Grabación de pantalla",
+                       why: "Ver tu pantalla, para saber dónde hacer clic.", pane: "Privacy_ScreenCapture"),
+        PermissionInfo(icon: "mic.fill", name: "Micrófono",
+                       why: "Te oye mientras mantienes pulsadas las teclas de hablar.", pane: "Privacy_Microphone"),
     ]
 
     @ViewBuilder var permissionsStep: some View {
@@ -408,7 +408,7 @@ struct OnboardingView: View {
             }
         }
         if grantedCount < 3 {
-            Text("Not now? Continue, and turn them on later in Settings > Privacy. If macOS asks to quit and reopen, setup comes back here.")
+            Text("¿Ahora no? Continúa y actívalos más tarde en Ajustes > Privacidad. Si macOS pide salir y volver a abrir, la configuración vuelve aquí.")
                 .font(.callout).foregroundStyle(OB.ink2).padding(.top, 12).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -420,7 +420,7 @@ struct OnboardingView: View {
                 .frame(width: 28).accessibilityHidden(true)
             Text(p.name).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
             Spacer()
-            OBStatusTag(on: true, onText: "Allowed")
+            OBStatusTag(on: true, onText: "Permitido")
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 12).fill(OB.card))
@@ -448,7 +448,7 @@ struct OnboardingView: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
-            OBStatusTag(on: false, onText: "Allowed", offText: current ? "Next" : "Not yet")
+            OBStatusTag(on: false, onText: "Permitido", offText: current ? "Siguiente" : "Todavía no")
                 .accessibilityElement(children: .ignore)
                 .obLabel("\(p.name): not allowed yet")
             Button(button) {
@@ -487,44 +487,44 @@ struct OnboardingView: View {
                 .buttonStyle(OBSecondaryButton())
                 .disabled(guide.running)
                 .obControl(guide == .idle ? "Show me" : "Run again",
-                           hint: "Freefall searches a practice directory in the picture above. Nothing on your Mac is touched.")
+                           hint: "Freefall busca en un directorio de práctica en la imagen de arriba. No se toca nada de tu Mac.")
                 Text(guide.caption).font(.system(.body, weight: .medium)).foregroundStyle(OB.ink2)
-                    .obLabel("Practice: \(guide.caption)")
+                    .obLabel("Práctica: \(guide.caption)")
             }
             HStack(spacing: 10) {
-                Button(hasKey ? "Or try a dry run on your own screen" : "Or try \u{201C}\(AppState.instantDemoText)\u{201D} on your screen") {
+                Button(hasKey ? "O haz una prueba en tu propia pantalla" : "O prueba \u{201C}\(AppState.instantDemoText)\u{201D} en tu pantalla") {
                     hasKey ? state.runDemo() : state.runInstantDemo()
                 }
                 .buttonStyle(OBTextButton(accent: true))
                 .disabled(!flow.maySend(facts) || state.demo == .running)
-                .obControl(hasKey ? "Try a dry run on your own screen" : "Try \(AppState.instantDemoText) on your screen",
-                           hint: "Dry run: Freefall looks and plans on your real screen, and clicks nothing. Uses the model you picked.")
+                .obControl(hasKey ? "Haz una prueba en tu propia pantalla" : "Prueba \(AppState.instantDemoText) en tu pantalla",
+                           hint: "Prueba: Freefall mira y planifica en tu pantalla real, y no hace clic en nada. Usa el modelo que elegiste.")
                 if let line = demoLine { Text(line).font(.callout).foregroundStyle(OB.ink2).lineLimit(2) }
             }
             HStack(spacing: 12) {
-                Text("Mode").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
-                OBSegments(label: "Mode", options: [(InputMode.background, "Background: acts for you"),
-                                                    (.guide, "Guide: points, you click")],
+                Text("Modo").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+                OBSegments(label: "Modo", options: [(InputMode.background, "Background: actúa por ti"),
+                                                    (.guide, "Guide: señala y tú haces clic")],
                            selection: $state.mode)
             }
             VStack(alignment: .leading, spacing: 6) {
                 safetyRow(lead: HStack(spacing: 4) { OBKeycap(text: "esc", small: true); OBKeycap(text: "esc", small: true) },
-                          text: "Press Esc twice to stop everything, any time.",
-                          spoken: "Press Escape twice to stop everything, any time.")
+                          text: "Pulsa Esc dos veces para pararlo todo, cuando quieras.",
+                          spoken: "Pulsa Escape dos veces para pararlo todo, cuando quieras.")
                 safetyRow(lead: Image(systemName: "hand.raised.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(OB.ink),
                           text: state.confirmRisky
-                            ? "It asks first before sends, deletes, purchases, payments and passwords."
-                            : "Asking first is off. Turn it on in Settings > Safety.")
+                            ? "Pregunta antes de enviar, borrar, comprar, pagar o usar contraseñas."
+                            : "Preguntar antes está desactivado. Actívalo en Ajustes > Seguridad.")
             }
             VStack(spacing: 10) {
-                OBSwitch(title: "Open Freefall at login", detail: launchNote,
+                OBSwitch(title: "Abrir Freefall al iniciar sesión", detail: launchNote,
                          isOn: Binding(get: { launchAtLogin }, set: { on in
                              state.loginItem.set(on)
                              launchAtLogin = state.loginItem.isOn
                              launchNote = state.loginItem.note
-                         }), hint: "Starts Freefall when you log in")
-                OBSwitch(title: "Remember my recent tasks", detail: "Kept on this Mac. A short summary goes with each request.",
-                         isOn: $state.companion.memoryEnabled, hint: "Memory of your recent tasks and stated preferences")
+                         }), hint: "Abre Freefall cuando inicias sesión")
+                OBSwitch(title: "Recordar mis tareas recientes", detail: "Se guarda en este Mac. Con cada petición va un resumen corto.",
+                         isOn: $state.companion.memoryEnabled, hint: "Memoria de tus tareas recientes y preferencias")
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 14).fill(OB.card))
@@ -547,7 +547,7 @@ struct OnboardingView: View {
     /// Only a shortcut that works on this Mac is offered; a clash is said plainly.
     var openLine: some View {
         let open = state.workingOpenShortcut
-        let fallback = "Open Freefall any time from its menu-bar icon, or open the app again from Finder."
+        let fallback = "Abre Freefall cuando quieras desde su icono de la barra de menús, o vuelve a abrir la app desde el Finder."
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 if let open { OBKeycap(text: open.display) }
@@ -562,15 +562,15 @@ struct OnboardingView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .obLabel((open.map { "Press \($0.words) to open Freefall from any app, even when its menu-bar icon is hidden." }
+        .obLabel((open.map { "Pulsa \($0.words) para abrir Freefall desde cualquier app, aunque su icono de la barra de menús esté oculto." }
                   ?? fallback) + (state.openShortcutNote.map { " " + $0 } ?? ""))
     }
 
     var demoLine: String? {
         switch state.demo {
         case .idle: return nil
-        case .running: return state.brainNote ?? "Planning on your screen"
-        case .done(let n, _): return state.demoInstant ? "Ran instantly. Dry run, nothing moved." : "Planned \(n) step\(n == 1 ? "" : "s"). Nothing was clicked."
+        case .running: return state.brainNote ?? "Planificando en tu pantalla"
+        case .done(let n, _): return state.demoInstant ? "Hecho al instante. Prueba: no se movió nada." : "Planned \(n) step\(n == 1 ? "" : "s"). Nothing was clicked."
         case .failed(let why): return why
         }
     }
@@ -588,7 +588,7 @@ struct OnboardingView: View {
                 }
                 do { try await Task.sleep(for: .milliseconds(reduceMotion ? 700 : 1100)) } catch { return }
             }
-            if state.voiceOn { state.playTestReply("Found one result: Jev Lindqvist.") }
+            if state.voiceOn { state.playTestReply("He encontrado un resultado: Jev Lindqvist.") }
         }
     }
 

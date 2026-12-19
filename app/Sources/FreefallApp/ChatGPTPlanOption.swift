@@ -109,7 +109,7 @@ extension AppState {
         if case .waiting = chatgptSigningIn { return }
         guard let launch = findCodex() else {
             chatgptSignIn = .missing
-            chatgptSigningIn = .failed("The Codex CLI is not installed. Install it (github.com/openai/codex), then sign in here.")
+            chatgptSigningIn = .failed("La herramienta Codex no está instalada. Instálala (github.com/openai/codex) y luego inicia sesión aquí.")
             return
         }
         chatgptSigningIn = .waiting(page: nil)
@@ -142,7 +142,7 @@ extension AppState {
             // hang: stop waiting for it now and ignore its late answer.
             abandoned = true
             self?.cancelChatGPTSignIn = nil
-            self?.chatgptSigningIn = .failed("Sign-in cancelled.")
+            self?.chatgptSigningIn = .failed("Inicio de sesión cancelado.")
         }
     }
 
@@ -288,7 +288,7 @@ struct ChatGPTPlanRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: Binding(get: { state.useChatGPTPlan }, set: { state.setUseChatGPTPlan($0) })) {
-                Text("Use my ChatGPT plan")
+                Text("Usar mi plan de ChatGPT")
             }
             .disabled(!state.useChatGPTPlan && !state.chatgptSignIn.usable)
             .accessibilityHint(ChatGPTPlan.explainer)
@@ -298,7 +298,7 @@ struct ChatGPTPlanRow: View {
                 Image(systemName: state.chatgptSignIn.usable ? "checkmark.circle.fill" : "info.circle")
                     .foregroundStyle(state.chatgptSignIn.usable ? P.landed : P.ink3).font(.system(size: 11))
                 Text(state.chatgptSignIn.summary).font(T.caption).foregroundStyle(P.ink3)
-                Button("Check again") { state.checkChatGPTPlan() }.buttonStyle(LinkButton())
+                Button("Comprobar de nuevo") { state.checkChatGPTPlan() }.buttonStyle(LinkButton())
             }
             ChatGPTSignInControls(state: state)
         }
@@ -318,11 +318,11 @@ struct ChatGPTSignInControls: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Finish signing in on the page Codex opened in your browser.").font(T.callout).foregroundStyle(P.ink2)
-                    Button("Cancel") { state.cancelChatGPTSignIn?() }.buttonStyle(LinkButton())
+                    Text("Termina de iniciar sesión en la página que Codex abrió en tu navegador.").font(T.callout).foregroundStyle(P.ink2)
+                    Button("Cancelar") { state.cancelChatGPTSignIn?() }.buttonStyle(LinkButton())
                 }
                 if let page {
-                    Button("No page opened? Open the sign-in page") { NSWorkspace.shared.open(page) }
+                    Button("¿No se abrió la página? Abre la página de inicio de sesión") { NSWorkspace.shared.open(page) }
                         .buttonStyle(LinkButton())
                         .help(page.absoluteString)
                 }
@@ -331,14 +331,14 @@ struct ChatGPTSignInControls: View {
             HStack(spacing: 8) {
                 Text(why).font(T.callout).foregroundStyle(P.cutaway).fixedSize(horizontal: false, vertical: true)
                 if state.chatgptSignIn != .missing {
-                    Button("Try again") { state.signInToChatGPT() }.buttonStyle(LinkButton())
+                    Button("Volver a intentar") { state.signInToChatGPT() }.buttonStyle(LinkButton())
                 }
             }
         case .idle:
             if state.chatgptSignIn.canSignIn {
-                Button("Sign in with ChatGPT") { state.signInToChatGPT() }
+                Button("Iniciar sesión con ChatGPT") { state.signInToChatGPT() }
                     .buttonStyle(SecondaryButton())
-                    .help("Runs codex login for you, then switches Freefall to your ChatGPT plan. Codex opens its sign-in page and keeps its own sign-in; Freefall never sees it.")
+                    .help("Ejecuta codex login por ti y luego cambia Freefall a tu plan de ChatGPT. Codex abre su página de inicio de sesión y guarda su propia sesión; Freefall nunca la ve.")
             }
         }
     }

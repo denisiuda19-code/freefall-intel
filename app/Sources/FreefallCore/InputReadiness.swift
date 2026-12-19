@@ -62,13 +62,13 @@ public enum InputReadiness {
         public let full: String
     }
 
-    static let settings = "System Settings > Privacy & Security"
+    static let settings = "Ajustes del Sistema > Privacidad y seguridad"
 
     public static func screenRecording() -> Problem {
-        Problem(id: "screen-recording", short: "Allow Screen Recording for Freefall",
-                full: "Freefall cannot see the screen: Screen Recording is off for Freefall. Open \(settings) > "
-                    + "Screen & System Audio Recording, turn on Freefall (not your terminal), then quit and reopen Freefall. "
-                    + "If it is already on, remove Freefall with - and add this copy with +.")
+        Problem(id: "screen-recording", short: "Permite la grabación de pantalla para Freefall",
+                full: "Freefall no ve la pantalla: la grabación de pantalla está desactivada para Freefall. Abre \(settings) > "
+                    + "Grabación de pantalla y audio del sistema, activa Freefall (no tu terminal) y luego sal y vuelve a abrir Freefall. "
+                    + "Si ya está activado, quita Freefall con - y añade esta copia con +.")
     }
 
     /// Settings note for a switch that is on in System Settings but does not
@@ -76,20 +76,20 @@ public enum InputReadiness {
     /// (an update or a rebuild changes the signature). Nil when nothing is off.
     public static func staleGrantNote(_ p: Permissions, controlName: String = ControlPermission.name()) -> String? {
         var off: [String] = []
-        if !p.screenRecordingWorks { off.append("Screen Recording") }
+        if !p.screenRecordingWorks { off.append("Grabación de pantalla") }
         if !p.accessibility { off.append(controlName) }
         guard !off.isEmpty else { return nil }
-        return "Already on for Freefall in System Settings? macOS can keep the entry of an older copy after an "
+        return "¿Ya está activado para Freefall en Ajustes del Sistema? macOS puede conservar la entrada de una copia anterior tras una "
             + "update or a rebuild. In \(off.joined(separator: " and ")), select Freefall, remove it with -, "
             + "add this copy with +, then quit and reopen Freefall."
     }
 
     public static func accessibility(controlName: String = ControlPermission.name()) -> Problem {
         Problem(id: "accessibility",
-                short: controlName == "Accessibility" ? "Allow Accessibility for Freefall" : "Allow Freefall in Protection Override",
-                full: "Freefall cannot read or use other apps: \(controlName) is off for Freefall, so no screen is sent "
+                short: controlName == "Accessibility" ? "Allow Accessibility for Freefall" : "Permite Freefall en Protection Override",
+                full: "Freefall no puede leer ni usar otras apps: \(controlName) está desactivado para Freefall, así que no se envía pantalla "
                     + "and nothing is clicked or typed. Open \(settings) > \(controlName), turn on Freefall "
-                    + "(not your terminal). If it is already on, turn it off and on again, or remove Freefall with - "
+                    + "(no tu terminal). Si ya está activado, desactívalo y vuelve a activarlo, o quita Freefall con - "
                     + "and add this copy with +.")
     }
 
@@ -98,12 +98,12 @@ public enum InputReadiness {
         case .allowed, .notAsked:
             return nil  // not asked yet: starting the mic asks macOS
         case .denied:
-            return Problem(id: "microphone", short: "Allow the microphone for Freefall",
-                           full: "Freefall cannot hear you: the microphone is off for Freefall. Open \(settings) > "
-                               + "Microphone and turn on Freefall, or type your request instead.")
+            return Problem(id: "microphone", short: "Permite el micrófono para Freefall",
+                           full: "Freefall no te oye: el micrófono está desactivado para Freefall. Abre \(settings) > "
+                               + "Micrófono y activa Freefall, o escribe tu petición.")
         case .restricted:
-            return Problem(id: "microphone", short: "The microphone is blocked here",
-                           full: "Freefall cannot hear you: the microphone is restricted on this Mac (by a profile "
+            return Problem(id: "microphone", short: "El micrófono está bloqueado aquí",
+                           full: "Freefall no te oye: el micrófono está restringido en este Mac (por un perfil "
                                + "or Screen Time). Type your request instead.")
         }
     }

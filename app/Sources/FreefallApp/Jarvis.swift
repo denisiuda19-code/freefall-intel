@@ -1,4 +1,6 @@
 import AVFoundation
+import FreefallClient
+import FreefallCore
 import Foundation
 import Speech
 
