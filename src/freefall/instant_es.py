@@ -106,7 +106,7 @@ BROWSERS = {"google chrome", "chrome", "el chrome", "navegador", "el navegador",
 _OPEN_VERB = r"(?:abre|abrir|[aá]breme|abreme|lanza|inicia|ejecuta|entra\s+(?:en|a)|ve\s+a|vete\s+a|pon)"
 _OPEN = re.compile(rf"^{_OPEN_VERB}\s+(?:el\s+|la\s+|los\s+|las\s+)?(?:app\s+(?:de\s+)?|aplicaci[oó]n\s+(?:de\s+)?|programa\s+)?(.+)$", re.I)
 _PLAY = re.compile(
-    r"^(?:pon(?:me)?|reproduce|reprod[uú]ceme|toca|tocame|t[oó]came|escuchar|quiero\s+(?:escuchar|o[ií]r|ver)|play|ponme\s+a)\s+"
+    r"^(?:pon(?:me)?|reproduce|reprod[uú]ceme|toca|tocame|t[oó]came|escuchar|quiero\s+(?:escuchar|o[ií]r|ver)|ponme\s+a)\s+"
     r"(?:(?:una|la|el|un|algo|alguna|algún|algun|unas|unos|las|los)\s+)?"
     r"(?:(?:canci[oó]n|canciones|m[uú]sica|tema|temas|temazo|v[ií]deo|v[ií]deos|disco|[aá]lbum|playlist|lista)\s+)?"
     r"(?:(?:de|del|de\s+la|de\s+los|de\s+las)\s+)?(.+?)(?:\s+(?:en|por)\s+youtube)?$",
@@ -114,7 +114,7 @@ _PLAY = re.compile(
 )
 _PLAY_HINT = re.compile(
     r"\b(?:youtube|canci[oó]n|canciones|m[uú]sica|tema|temazo|v[ií]deo|disco|[aá]lbum|playlist)\b"
-    r"|^(?:reproduce|reprod[uú]ceme|toca|t[oó]came|play|quiero\s+escuchar)\b",
+    r"|^(?:reproduce|reprod[uú]ceme|toca|t[oó]came|quiero\s+escuchar)\b",
     re.I,
 )
 _YT_SEARCH = re.compile(r"^busca(?:r|me)?\s+(.+?)\s+en\s+youtube$", re.I)

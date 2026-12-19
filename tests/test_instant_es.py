@@ -65,6 +65,7 @@ def test_keys(text, keys):
         "sube el volumen",
         "pon el volumen al máximo",
         "pon despacito",
+        "play 2048 until the score passes 100",
         "abre chrome, pon una canción de Queen y luego otra de ABBA",
         "x" * 2000,
     ],
