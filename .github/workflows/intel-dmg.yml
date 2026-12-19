@@ -1,0 +1,106 @@
+name: Intel DMG
+
+# Builds Freefall.app for Intel Macs on macOS 13 (Ventura) or later, with its
+# Python brain inside, on GitHub's Intel macOS runner, and publishes
+# Freefall-Intel-macOS.dmg as a release.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-dmg
+  cancel-in-progress: true
+
+env:
+  MACOSX_DEPLOYMENT_TARGET: "13.0"
+  OPENSSL_VERSION: "3.5.4"
+
+jobs:
+  dmg:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    permissions:
+      contents: write       # publishes the Intel DMG as a release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Machine
+        run: |
+          uname -m
+          sw_vers
+          swift --version
+          rustc --version || true
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Rust
+        run: |
+          command -v rustup >/dev/null || curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Static OpenSSL 3 for macOS 13 (cryptography has no Intel wheel)
+        run: |
+          set -eu
+          PREFIX="$RUNNER_TEMP/openssl"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
+          curl -fsSL -o openssl.tar.gz.sha256 "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz.sha256"
+          echo "$(awk '{print $1}' openssl.tar.gz.sha256)  openssl.tar.gz" | shasum -a 256 -c -
+          tar xzf openssl.tar.gz
+          cd "openssl-${OPENSSL_VERSION}"
+          ./Configure darwin64-x86_64-cc no-shared no-tests no-docs \
+            --prefix="$PREFIX" --openssldir=/private/etc/ssl --libdir=lib -mmacosx-version-min=13.0
+          make -j"$(sysctl -n hw.ncpu)" >/dev/null
+          make install_sw >/dev/null
+          echo "OPENSSL_DIR=$PREFIX" >> "$GITHUB_ENV"
+          echo "OPENSSL_STATIC=1" >> "$GITHUB_ENV"
+
+      - name: Build Freefall.dmg (Intel, macOS 13+)
+        run: |
+          # Keep the build machine's paths out of the compiled cryptography
+          # (build_dmg.sh's leak check refuses them).
+          export RUSTFLAGS="--remap-path-prefix=$HOME=/build/home --remap-path-prefix=$GITHUB_WORKSPACE=/build/src"
+          export CFLAGS="-ffile-prefix-map=$HOME=/build/home -ffile-prefix-map=$GITHUB_WORKSPACE=/build/src"
+          scripts/build_dmg.sh
+
+      - name: Every binary is x86_64 and loads on macOS 13
+        run: |
+          set -eu
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt" dist/Freefall.dmg >/dev/null
+          python3 scripts/ci/check_intel.py "$RUNNER_TEMP/mnt/Freefall.app"
+          hdiutil detach "$RUNNER_TEMP/mnt" >/dev/null
+
+      - name: The bundled brain starts
+        run: |
+          set -eu
+          APP="$PWD/build/dmg/stage/Freefall.app"
+          "$APP/Contents/Resources/brain/python/bin/python3" -I -B -m freefall.cli --version
+          "$APP/Contents/Resources/brain/python/bin/python3" -I -B -c "import cryptography.hazmat.primitives.asymmetric.ed25519, numpy, onnxruntime, PIL, objc, ScreenCaptureKit; print('imports ok')"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cp dist/Freefall.dmg dist/Freefall-Intel-macOS.dmg
+          ( cd dist && shasum -a 256 Freefall-Intel-macOS.dmg > SHA256SUMS-intel.txt )
+          TAG="intel-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/Freefall-Intel-macOS.dmg dist/SHA256SUMS-intel.txt \
+            --title "Freefall para Mac Intel (${TAG})" \
+            --notes "Freefall para Mac con procesador Intel y macOS 13 (Ventura) o posterior. Descarga Freefall-Intel-macOS.dmg. Commit ${GITHUB_SHA}." \
+            --latest
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: freefall-intel
+          path: |
+            dist/
+          if-no-files-found: ignore
