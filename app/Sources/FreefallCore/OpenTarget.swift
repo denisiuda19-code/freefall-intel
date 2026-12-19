@@ -27,7 +27,7 @@ public enum OpenTarget: Equatable, Sendable {
         guard text.count <= 200, !text.contains("\\"),
               let decoded = text.removingPercentEncoding,
               decoded.rangeOfCharacter(from: .controlCharacters) == nil,
-              let url = URL(string: text, encodingInvalidCharacters: false),
+              let url = strictURL(text),
               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
               parts.user == nil, parts.password == nil else { throw LinkError.invalid }
         if scheme == "mailto" {
@@ -79,4 +79,11 @@ public enum OpenTarget: Equatable, Sendable {
         }
         return nil
     }
+}
+
+/// A URL from `text` without percent-encoding invalid characters. macOS 14's
+/// `URL(string:)` encodes them unless told not to; on macOS 13 it never does.
+func strictURL(_ text: String) -> URL? {
+    if #available(macOS 14.0, *) { return URL(string: text, encodingInvalidCharacters: false) }
+    return URL(string: text)
 }

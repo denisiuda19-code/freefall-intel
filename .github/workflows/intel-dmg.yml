@@ -36,6 +36,13 @@ jobs:
           swift --version
           rustc --version || true
 
+      - name: Swift app for macOS 13 (first, so compile errors show early)
+        run: |
+          cd app
+          swift build -c release --product FreefallApp
+          swift build -c release --product freefall-client
+          swift build -c release --product FixtureApp
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
