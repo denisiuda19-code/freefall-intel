@@ -1,9 +1,9 @@
-> **Freefall para Mac Intel (macOS 13 Ventura o posterior).** Esta copia es Freefall
+> **Freefall para Mac Intel (macOS 13.4 Ventura o posterior).** Esta copia es Freefall
 > ([walidboulanouar/freefall](https://github.com/walidboulanouar/freefall), licencia MIT)
 > adaptado para Mac con procesador Intel y macOS 13, que el original no admite. Mismo
 > programa y mismas funciones. El DMG lo compila el workflow `Intel DMG` en un Mac Intel
 > de GitHub y se publica en *Releases* como `Freefall-Intel-macOS.dmg`. Cambios: requisito
-> mínimo macOS 13 (las funciones de macOS 14 tienen alternativa o se desactivan), cerebro
+> mínimo macOS 13.4 (las funciones de macOS 14 tienen alternativa o se desactivan), cerebro
 > Python para x86_64 (`scripts/brain-lock-intel.txt`, `cryptography` compilado con OpenSSL
 > estático) y las actualizaciones automáticas nunca ofrecen el DMG de Apple silicon.
 > Las instrucciones originales siguen debajo; con este DMG no hace falta compilar nada.

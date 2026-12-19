@@ -101,11 +101,12 @@ jobs:
           TAG="intel-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" dist/Freefall-Intel-macOS.dmg dist/SHA256SUMS-intel.txt \
             --title "Freefall para Mac Intel (${TAG})" \
-            --notes "Freefall para Mac con procesador Intel y macOS 13 (Ventura) o posterior. Descarga Freefall-Intel-macOS.dmg. Commit ${GITHUB_SHA}." \
+            --notes "Freefall para Mac con procesador Intel y macOS 13.4 (Ventura) o posterior. Descarga Freefall-Intel-macOS.dmg. Commit ${GITHUB_SHA}." \
             --latest
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
+        continue-on-error: true
         with:
           name: freefall-intel
           path: |

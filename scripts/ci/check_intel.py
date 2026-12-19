@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check that every Mach-O file in Freefall.app runs on an Intel Mac with
-macOS 13.3 or later: it has an x86_64 slice that needs macOS 13.3 or older.
+macOS 13.4 or later: it has an x86_64 slice that needs macOS 13.4 or older.
 
     python3 scripts/ci/check_intel.py path/to/Freefall.app
 """
@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MAX = (13, 3)
+MAX = (13, 4)
 MAGICS = {b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}
 
 
