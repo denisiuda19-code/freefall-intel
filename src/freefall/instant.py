@@ -167,7 +167,7 @@ class InstantError(ValueError):
 
 @dataclass(frozen=True)
 class Intent:
-    kind: str  # open | scroll | press | click | type | repeat
+    kind: str  # open | scroll | press | click | type | repeat | youtube (text: the song)
     text: str = ""  # open: the name; type: the text
     keys: tuple[str, ...] = ()
     dx: int = 0
@@ -206,6 +206,19 @@ def match(
     """
     if not isinstance(text, str) or "\n" in text.strip() or len(text) > MAX_TYPE_CHARS + 16:
         return None
+    # Spanish (freefall-intel): media and search links, then Spanish phrasings
+    # of the English commands below.
+    from . import instant_es
+
+    if (song := instant_es.youtube_query(text)) is not None:
+        return Intent("youtube", text=song)
+    if (url := instant_es.search_url(text)) is not None:
+        return Intent("open", text=url)
+    # Spanish phrases the shortcut table below already knows stay there.
+    spoken = unicodedata.normalize("NFC", " ".join(text.split()).lower()).strip(" .!").lstrip("¡¿").strip()
+    english = None if _SHORTCUT.match(spoken) else instant_es.to_english(text)
+    if english is not None and english.strip().lower() != text.strip().lower():
+        return match(english, last_scroll=last_scroll, now=now, platform=platform, app=app)
     # Do this before stripping sentence punctuation: a final dot or ! may
     # belong to the address. Keep multi-part requests on the planner path.
     request = _POLITE.sub("", text.strip())

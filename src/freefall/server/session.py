@@ -1361,6 +1361,10 @@ class Session:
                 frame = self.ring.newest() or await self.ring.wait_first()
                 if frame is None:
                     raise instant.InstantError("No screen frame yet: Freefall needs Screen Recording to act.")
+                if intent.kind == "youtube":  # freefall-intel: the first video for the song
+                    from .. import instant_es
+
+                    intent = instant.Intent("open", text=await instant_es.youtube_url(intent.text))
                 lines = instant.plan(intent, frame.width, frame.height, self.pointer_px(frame))
                 await self.publish_tasks()
                 await b.raw(lines)

@@ -390,6 +390,25 @@ struct SettingsView: View {
                     .font(T.callout).foregroundStyle(P.ink2)
             }
             SpeechRecognitionSection(state: state)
+            Section(header: FormHeader("Jarvis")) {
+                Toggle(isOn: $state.jarvisOn) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Activar con la voz: «Jarvis»")
+                        Text("Di «Jarvis» y lo que quieres, por ejemplo «Jarvis, abre Chrome y pon una canción de The Weeknd». Se envía en cuanto dejas de hablar. Usa el reconocimiento de voz de Apple: en este Mac cuando macOS puede; si no, cada frase que dices va al servicio de voz de Apple, como el dictado de macOS.")
+                            .font(T.callout).foregroundStyle(P.ink2)
+                        if let note = state.jarvisNote {
+                            Text(note).font(T.callout).foregroundStyle(P.ink2)
+                        }
+                    }
+                }
+                Toggle(isOn: $state.statusVoiceOn) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Hablarme mientras trabaja")
+                        Text("Frases cortas con la voz del Mac: «Estoy pensando», «Abriendo Chrome», «Listo».")
+                            .font(T.callout).foregroundStyle(P.ink2)
+                    }
+                }
+            }
             Section(header: FormHeader("Spoken replies")) {
                 Toggle(isOn: $state.voiceOn) {
                     VStack(alignment: .leading, spacing: 2) {

@@ -800,7 +800,10 @@ public final class Executor {
             return ExecOutcome(ok: true, via: "dry-run", postedAt: clock.now(), observed: ["open": kind])
         }
         let t = clock.now()
-        if let err = performOpen(target, mode == .drive) { return fail(err) }
+        // freefall-intel: "abre chrome" / a YouTube link should be seen, so an
+        // open brings the app forward in Background mode too (not in Private
+        // mode, which keeps everything inside the shared app).
+        if let err = performOpen(target, mode == .drive || targetApp == nil) { return fail(err) }
         // Background opens without bringing the app forward, so nothing says
         // where the next keys go: a `press cmd+l` straight after `open
         // "Safari"` came back as no_target_app, or went to the app used before.

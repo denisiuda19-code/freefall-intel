@@ -44,13 +44,13 @@ import Testing
         }
     }
 
-    @Test func backgroundLinksRouteToTheHandlerWithoutActivatingIt() {
+    @Test func backgroundLinksRouteToTheHandlerAndActivateIt() {
         let opens = Opens()
         let e = executor(.background, opens: opens)
         e.defaultHandler = { _ in URL(fileURLWithPath: "/Applications/Browser.app") }
         e.runningPID = { $0 == "/Applications/Browser.app" ? 4242 : nil }
         #expect(e.execute(.open(target: "https://example.com"), mapping: nil).ok)
-        #expect(e.lastPID == 4242 && opens.calls.first?.1 == false)
+        #expect(e.lastPID == 4242 && opens.calls.first?.1 == true)  // freefall-intel: brought forward
     }
 
     @Test func privateLinksRequireTheBoundBrowser() throws {
@@ -174,7 +174,7 @@ import Testing
             return path == "/System/Applications/Calculator.app" && looks > 3 ? 4343 : nil
         }
         #expect(e.execute(.open(target: "Calculator"), mapping: nil).ok)
-        #expect(opens.calls.first?.1 == false)  // Background: not brought forward
+        #expect(opens.calls.first?.1 == true)  // freefall-intel: Background brings it forward
         #expect(e.lastPID == nil && e.launchingPath == "/System/Applications/Calculator.app")
         let typed = e.execute(.type(text: "2+2="), mapping: nil)
         #expect(typed.ok && typed.via == "pid-events")
