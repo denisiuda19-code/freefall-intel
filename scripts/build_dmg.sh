@@ -111,7 +111,14 @@ rm -rf "$ROOTDIR" "$DMG"
 mkdir -p "$ROOTDIR"
 ditto "$APP" "$ROOTDIR/Freefall.app"
 ln -s /Applications "$ROOTDIR/Applications"
-hdiutil create -quiet -volname Freefall -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
+# hdiutil fails now and then on CI machines ("Resource busy"): retry.
+n=0
+until hdiutil create -volname Freefall -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"; do
+  n=$((n + 1))
+  [ "$n" -lt 5 ] || fail "hdiutil could not create the DMG"
+  echo "    hdiutil failed, retrying in 10 s ($n/4)"
+  sleep 10
+done
 rm -rf "$ROOTDIR"
 if [ -n "$IDENTITY" ]; then
   codesign --force --timestamp --sign "$IDENTITY" "$DMG"
