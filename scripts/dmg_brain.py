@@ -467,6 +467,11 @@ def stage(app: Path, cache: Path, root: Path = ROOT) -> Path:
     pip(["-I", "-m", "pip", "check"], "confirm every dependency is installed")
     log(f"brain installed with {len(rows)} hash-locked dependencies")
     strip_install_paths(brain / "python")
+    # A package built here (SOURCE_BUILDS) carries maturin's SBOM, which
+    # records this build folder: metadata only, so drop it.
+    for name in SOURCE_BUILDS:
+        for sbom in (brain / "python" / "lib").glob(f"python*/site-packages/{name}-*.dist-info/sboms"):
+            shutil.rmtree(sbom)
 
     prune(brain / "python")
     # Byte-compile once at build time. unchecked-hash: the cache stays valid
