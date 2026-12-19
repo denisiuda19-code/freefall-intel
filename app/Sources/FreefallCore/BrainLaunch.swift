@@ -374,9 +374,9 @@ public enum BrainLaunch {
 
         /// Shown in Settings > Voice; English names, codes as Whisper takes them.
         public static let languages: [(code: String, name: String)] = [
-            ("", "Detect automatically"), ("en", "English"), ("es", "Spanish"), ("fr", "French"),
-            ("de", "German"), ("pt", "Portuguese (Brazil)"), ("ar", "Arabic"), ("hi", "Hindi"),
-            ("zh", "Chinese"), ("ja", "Japanese"), ("ko", "Korean"), ("ru", "Russian"),
+            ("", "Detectar automáticamente"), ("en", "Inglés"), ("es", "Español"), ("fr", "Francés"),
+            ("de", "Alemán"), ("pt", "Portugués (Brasil)"), ("ar", "Árabe"), ("hi", "Hindi"),
+            ("zh", "Chino"), ("ja", "Japonés"), ("ko", "Coreano"), ("ru", "Ruso"),
         ]
 
         /// Extra `serve` arguments. Only known codes pass, so a stored value
