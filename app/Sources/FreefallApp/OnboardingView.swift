@@ -580,7 +580,12 @@ struct OnboardingView: View {
         guideTask = Task { @MainActor in
             for phase in GuidePhase.script {
                 withAnimation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.8)) { guide = phase }
-                AccessibilityNotification.Announcement(phase.caption).post()
+                if #available(macOS 14.0, *) {
+                    AccessibilityNotification.Announcement(phase.caption).post()
+                } else {
+                    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                                         userInfo: [.announcement: phase.caption, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                }
                 do { try await Task.sleep(for: .milliseconds(reduceMotion ? 700 : 1100)) } catch { return }
             }
             if state.voiceOn { state.playTestReply("Found one result: Jev Lindqvist.") }
